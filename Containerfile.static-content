@@ -1,0 +1,6 @@
+FROM nginx:alpine
+
+COPY static-app-content/*.html /usr/share/nginx/html/
+COPY static-app-content/*.template /etc/nginx/templates/
+
+EXPOSE 8080
