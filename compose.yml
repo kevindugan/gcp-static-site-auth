@@ -6,7 +6,7 @@ services:
       context: .
       dockerfile: Containerfile.static-content
     environment:
-      NGINX_PORT: 8080
+      NGINX_PORT: 8000
     # ports:
     #   - 8001:8080
     networks:
@@ -22,7 +22,7 @@ services:
       OAUTH2_PROXY_CLIENT_SECRET: ${OAUTH2_PROXY_CLIENT_SECRET}
       OAUTH2_PROXY_SCOPE: openid profile email
       OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
-      OAUTH2_PROXY_UPSTREAM: http://static-site-content:8080
+      OAUTH2_PROXY_UPSTREAM: http://static-site-content:8000
       OAUTH2_PROXY_REDIRECT_URL: http://localhost:8001/oauth2/callback
       OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_PROXY_COOKIE_SECRET}
       OAUTH2_PROXY_COOKIE_SECURE: false
@@ -34,11 +34,13 @@ services:
       - static-content-vpc
 
   reverse-proxy:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: Containerfile.reverse-proxy
     ports:
-      - 8001:80
-    volumes:
-      - ./reverse-proxy.conf:/etc/nginx/conf.d/default.conf
+      - 8001:8081
+    environment:
+      NGINX_PORT: 8081
     depends_on:
       - oauth2-proxy
       - static-site-content
